@@ -1,0 +1,7 @@
+.build-gfx1103/
+*.gguf
+*.gguf.part
+__pycache__/
+*.pyc
+.venv/
+benchmarks/run-*/
