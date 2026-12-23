@@ -158,7 +158,6 @@ uv run --no-project --managed-python --python 3.13 scripts/bench-enpitsu.py
 - **ショートリスト**: 日本語とコードを含む語彙リストでドラフトヘッドの出力行列計算を削減。コード偏重リストだと日本語の採用率が落ちるため、`config/shortlist-ja-code.txt` はバランス版
 - **ペアプリフィル（`--sched-piece 1024`）**: このEnpitsu配布Q4_K_Mでは起動時に `--sched-piece 1024 is not supported by this target context` で拒否された。未対応
 - **ChainTuned v5 MTPヘッド移植**: `llama-mtp-graft` で全ヘッド差し替えは可能だが、Q4_K_Mで誤差程度、IQ4_XSで改善なし・日本語低下のため不採用
-- **GTT設定**: メモリ増設後に `ttm.pages_limit` が古いままだと、GPUバッファ確保が22.64GiBで頭打ちになりOOMする。必ず上記の更新・再起動を行う
 - **`--lazy-mode`**: EnpitsuのPLE（engram）をCPU側に置く構成では不要（全層GPU構成ではデフォルトで動作）
 
 ## ディレクトリ構成

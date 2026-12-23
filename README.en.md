@@ -171,8 +171,6 @@ and extracting a ticket number from a 2,921-token prompt. Temperature 0, thinkin
   with `--sched-piece 1024 is not supported by this target context`.
 - **ChainTuned v5 MTP head graft**: `llama-mtp-graft` works, but gains were negligible on Q4_K_M,
   no gain and worse Japanese on IQ4_XS, so it is not used.
-- **GTT**: after a RAM upgrade, an old `ttm.pages_limit` caps the GPU allocation and causes OOM.
-  Update it and reboot before benchmarking.
 - **`--lazy-mode`**: not needed when all layers are on GPU (works with defaults).
 
 ## Repository layout
