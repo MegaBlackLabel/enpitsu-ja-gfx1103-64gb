@@ -44,7 +44,6 @@ args=(
   --host "$HOST" --port "$PORT"
   --alias enpitsu
   --no-webui --no-mmproj --jinja
-  --no-cache-prompt --cache-ram 0
   -np 1 -c "$CTX" -ngl "$NGL" -fa on -ctk q8_0 -ctv q8_0
   -b 2048 -ub 1024 --kv-unified -t "$THREADS"
   --checkpoint-pinned-mib 0 --no-cache-idle-slots --fit off

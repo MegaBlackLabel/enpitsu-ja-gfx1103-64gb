@@ -102,8 +102,8 @@ Settings used for the measurement:
 - Built-in MTP: `--spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-n-ubatch 1024`
 - Shortlist: `config/shortlist-ja-code.txt` (13,908 tokens; balanced Japanese + code corpus)
   via `--spec-draft-shortlist-n 32768`
-- Prompt cache disabled (same cold-start condition as the benchmarks); remove
-  `--no-cache-prompt --cache-ram 0` for normal interactive use
+- Prompt cache enabled (server default); the cold-start benchmark condition is
+  disabled separately in `scripts/bench-enpitsu.py`
 
 Environment variables: `HOST` (default `127.0.0.1`), `PORT` (default `8080`), `CTX` (default `8192`),
 `DRAFT_N` (default `3`; `0` disables MTP), `USE_SHORTLIST` (default `1`), `API_KEY`, `ALLOW_INSECURE`.

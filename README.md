@@ -98,7 +98,7 @@ scripts/serve-enpitsu.sh
 - `-ngl 999` 全層GPU、`-c 8192`、`-fa on`、K/V `q8_0`、`-b 2048 -ub 1024`
 - 内蔵MTP: `--spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-n-ubatch 1024`
 - ショートリスト: `config/shortlist-ja-code.txt`（13908語、日本語＋コード混合）を `--spec-draft-shortlist-n 32768` で使用
-- プロンプトキャッシュ無効（ベンチマークと同じコールド条件）。常用時は `--no-cache-prompt --cache-ram 0` を外してもよい
+- プロンプトキャッシュ有効（サーバ既定）。ベンチマークのコールド条件は `scripts/bench-enpitsu.py` 側で別途無効化している
 
 主な環境変数: `HOST`（既定 `127.0.0.1`）、`PORT`（既定 `8080`）、`CTX`（既定 `8192`）、
 `DRAFT_N`（既定 `3`、`0`でMTP無効）、`USE_SHORTLIST`（既定 `1`）、`API_KEY`、`ALLOW_INSECURE`。
