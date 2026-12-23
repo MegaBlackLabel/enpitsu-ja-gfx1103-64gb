@@ -47,6 +47,25 @@ sudo omarchy-boot-rebuild
 # reboot to apply
 ```
 
+### Note: other OSes
+
+This setting is really the Linux kernel (TTM/amdgpu) boot argument `ttm.pages_limit`; the Omarchy command just
+writes `MemTotal - 8GiB` converted to 4KiB pages (13793424 pages ≈ 52.62GiB on this 64GB machine).
+The value changes with RAM size.
+
+- **Other Linux (AMD APU/iGPU, Intel xe iGPU)**: add `ttm.pages_limit=<pages>` to the kernel command line in your
+  bootloader (GRUB / systemd-boot / Limine / rEFInd, etc.) and reboot. `<pages> = (MemTotal - 8GiB) / 4KiB`.
+  Verify with `/sys/module/ttm/parameters/pages_limit` and
+  `/sys/class/drm/cardN/device/mem_info_gtt_total`. Writing sysfs at runtime does not resize the existing GTT,
+  so a reboot is required.
+- **Caveats**: this targets APUs/iGPUs. On discrete GPUs it has been reported to reduce performance, so leave it
+  alone there. `amdgpu.gttsize` is deprecated and `amdttm.pages_limit` is ignored on current kernels.
+- **Windows**: there is no equivalent user setting. WDDM/VidMm computes shared GPU memory automatically
+  (on a 64GB machine the cap is 48GB ≈ 44.7GiB minus the UMA carve-out; 52GiB is not reachable).
+  BIOS UMA Frame Buffer Size is dedicated VRAM, and AMD Variable Graphics Memory targets Ryzen AI 300 and later —
+  neither is the same thing. On Windows, use a smaller quantization, shorter context, or offload some layers
+  to CPU with `-ngl` instead.
+
 ## 2. Download the model
 
 ```bash

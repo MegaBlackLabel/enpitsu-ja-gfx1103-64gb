@@ -44,6 +44,23 @@ sudo omarchy-boot-rebuild
 # 再起動して有効化
 ```
 
+### 補足: 他のOSでは
+
+この設定の実体はLinuxカーネル（TTM/amdgpu）のブート引数 `ttm.pages_limit` で、Omarchyのコマンドは
+`MemTotal - 8GiB` を4KiBページ数に換算して書き込んでいるだけ（この64GB機では 13793424 ページ ≒ 52.62GiB）。
+RAM容量が違えば値も変わる。
+
+- **他のLinux（AMD APU/iGPU、Intel xe iGPU）**: ブートローダー（GRUB / systemd-boot / Limine / rEFInd など）の
+  カーネル引数に `ttm.pages_limit=<pages>` を追加して再起動する。`<pages> = (MemTotal - 8GiB) / 4KiB`。
+  確認は `/sys/module/ttm/parameters/pages_limit` と
+  `/sys/class/drm/cardN/device/mem_info_gtt_total`。ランタイムでsysfsを書き換えても既存のGTTは増えないので再起動必須。
+- **注意**: 対象はAPU/iGPU。ディスクリートGPUでは性能が落ちた報告があるので上げない方がよい。
+  `amdgpu.gttsize` は非推奨、`amdttm.pages_limit` は現行カーネルでは無視される。
+- **Windows**: 同等のユーザー設定は存在しない。WDDM/VidMmが共有GPUメモリを自動計算する
+  （64GB機器では最大48GB ≒ 44.7GiBからUMA専用分を差し引いた値。52GiBにはできない）。
+  BIOSのUMA Frame Buffer Sizeは専用VRAM、AMD Variable Graphics MemoryはRyzen AI 300系以降向けで別物。
+  Windowsでは量子化を下げる、コンテキストを縮める、`-ngl` でCPUへ一部を逃がすなどで調整する。
+
 ## 2. モデルをダウンロード
 
 ```bash
