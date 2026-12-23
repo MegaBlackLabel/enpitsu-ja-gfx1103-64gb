@@ -37,28 +37,15 @@ for raw measurements.
 - Free disk: ~38GB for the model + ~3–4GB for the build workspace (fork / isolated ROCm SDK / build)
 - The prebuilt settings target `gfx1103` only; other AMD GPUs require changing `GPU_TARGETS`
 
-## 1. Expand GTT (GPU shared-memory limit) to 52GiB
+## 1. Expand GTT (GPU shared-memory limit)
 
-On this machine a 32GB-era `ttm.pages_limit=5935254` (22.64GiB) remained in the kernel command line
-after upgrading to 64GB, so Q4_K_M all-layers + MTP OOM'd. Update it with the official Omarchy commands:
+Expand GTT with the official Omarchy commands, then reboot to apply:
 
 ```bash
-sudo omarchy-apply-gpu-memory   # computes (MemTotal - 8GiB) from current MemTotal
-sudo omarchy-boot-rebuild       # rebuilds the boot image
+sudo omarchy-apply-gpu-memory
+sudo omarchy-boot-rebuild
 # reboot to apply
 ```
-
-Verify after reboot:
-
-```bash
-cat /sys/module/ttm/parameters/pages_limit          # 13793424 on a 64GB machine
-awk '{printf "%.2f GiB\n", $1/2^30}' /sys/class/drm/card1/device/mem_info_gtt_total
-# => 52.62 GiB
-```
-
-> On Arch-based systems without Omarchy, add `ttm.pages_limit=<pages>` to the kernel command line,
-> where `<pages> = (MemTotal - 8GiB) / 4KiB` (13793424 for 64GB). **A reboot is required.**
-> Writing `/sys/module/ttm/parameters/pages_limit` at runtime does not resize GTT.
 
 ## 2. Download the model
 

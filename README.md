@@ -34,28 +34,15 @@ Radeon 780M（`gfx1103`）＋64GB RAM の Omarchy/Arch 環境で、日本語特�
 - ディスク空き: モデル約38GB ＋ ビルド作業領域（fork / 隔離ROCm SDK / build）約3〜4GB
 - `gfx1103` 以外のAMD GPUではこのビルドは動作しない（`GPU_TARGETS` を変更すればビルドは可能）
 
-## 1. GTT（GPU共有メモリ上限）を52GiBに拡張する
+## 1. GTT（GPU共有メモリ上限）を拡張する
 
-この端末は32GB時代の `ttm.pages_limit=5935254`（22.64GiB）がカーネル起動引数に残っており、
-64GBへ増設しても GTT が22.64GiBのままでQ4_K_M全層＋MTPがOOMした。Omarchy公式コマンドで更新する:
+Omarchy公式コマンドでGTTを拡張し、再起動して有効化する:
 
 ```bash
-sudo omarchy-apply-gpu-memory   # 現在のMemTotalから「全RAM - 8GiB」を計算して設定
-sudo omarchy-boot-rebuild       # boot image を再生成
+sudo omarchy-apply-gpu-memory
+sudo omarchy-boot-rebuild
 # 再起動して有効化
 ```
-
-再起動後に確認:
-
-```bash
-cat /sys/module/ttm/parameters/pages_limit          # 13793424 (64GB環境の例)
-awk '{printf "%.2f GiB\n", $1/2^30}' /sys/class/drm/card1/device/mem_info_gtt_total
-# => 52.62 GiB
-```
-
-> Omarchy以外のArch系では、カーネル起動引数に `ttm.pages_limit=<pages>` を追加する。
-> 値は `(MemTotal - 8GiB) / 4KiB`（64GB環境なら 13793424）。**再起動するまで反映されない**。
-> ランタイムで `/sys/module/ttm/parameters/pages_limit` を書き換えても GTT の総容量は増えない。
 
 ## 2. モデルをダウンロード
 
