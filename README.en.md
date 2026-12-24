@@ -120,6 +120,11 @@ Image input uses the OpenAI-compatible `image_url` content parts. With `mmproj-B
 the startup script adds `--mmproj` automatically. For OMP image pasting, add `input: [text, image]`
 to the model entry in `models.yml` and set `contextWindow` to the server's `CTX`.
 
+PNG/JPEG and WebP (`image/webp`) are supported. WebP is decoded by invoking `ffmpeg` / `ffprobe`
+as subprocesses, so both must be in PATH (`llama-server` must be built with
+`LLAMA_SUBPROCESS=ON` / `MTMD_VIDEO=ON`). Animated WebP is treated as a single still image
+(first frame only).
+
 Example request:
 
 ```bash

@@ -89,7 +89,8 @@ cmake -S "$SRC" -B "$BUILD" -G Ninja \
   -DLLAMA_BUILD_UI=OFF \
   -DLLAMA_USE_PREBUILT_UI=OFF \
   -DLLAMA_OPENSSL=OFF \
-  -DLLAMA_SUBPROCESS=OFF \
+  -DLLAMA_SUBPROCESS=ON \
+  -DMTMD_VIDEO=ON \
   2>&1 | tee "$LOGS/configure.log"
 
 echo "[4/4] Building llama-server, llama-bench, llama-mtp-graft"

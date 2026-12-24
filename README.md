@@ -113,6 +113,10 @@ scripts/serve-enpitsu.sh
 `--mmproj` が自動で付く。OMPから貼り付ける場合は `models.yml` のモデルエントリに
 `input: [text, image]` を追加し、`contextWindow` をサーバの `CTX` に合わせる。
 
+PNG/JPEGに加えてWebP（`image/webp`）も使える。WebPは `ffmpeg` / `ffprobe` をサブプロセスで呼んで
+デコードするため、PATH上に両方が必要（`llama-server` は `LLAMA_SUBPROCESS=ON` / `MTMD_VIDEO=ON` でビルド）。
+アニメーションWebPは1フレーム目だけを静止画として扱う。
+
 リクエスト例:
 
 ```bash
