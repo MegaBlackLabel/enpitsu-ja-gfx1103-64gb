@@ -14,6 +14,7 @@ PORT="${PORT:-8080}"
 CTX="${CTX:-8192}"
 THREADS="${THREADS:-8}"
 NGL="${NGL:-999}"
+NP="${NP:-1}"
 DRAFT_N="${DRAFT_N:-3}"
 USE_SHORTLIST="${USE_SHORTLIST:-1}"
 API_KEY="${API_KEY:-}"
@@ -47,10 +48,13 @@ args=(
   --host "$HOST" --port "$PORT"
   --alias enpitsu
   --no-webui --jinja
-  -np 1 -c "$CTX" -ngl "$NGL" -fa on -ctk q8_0 -ctv q8_0
+  -np "$NP" -c "$((CTX * NP))" -ngl "$NGL" -fa on -ctk q8_0 -ctv q8_0
   -b 2048 -ub 1024 --kv-unified -t "$THREADS"
   --checkpoint-pinned-mib 0 --no-cache-idle-slots --fit off
 )
+if [[ "$NP" -gt 1 ]]; then
+  args+=(--kv-unified-per-slot "$CTX")
+fi
 if [[ -f "$MMPROJ" ]]; then
   args+=(--mmproj "$MMPROJ" --image-min-tokens "$IMAGE_MIN_TOKENS" --image-max-tokens "$IMAGE_MAX_TOKENS")
   if [[ "${MMPROJ_CPU:-0}" == "1" ]]; then
