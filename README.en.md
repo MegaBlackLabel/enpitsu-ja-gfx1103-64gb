@@ -76,8 +76,8 @@ Downloads the two shards into `~/models/qwen4-enpitsu-ja/` and verifies SHA-256.
 Use `MODELS_DIR=/path/to/models` to choose another directory.
 
 The files are Enpitsu-JA v2.1 Q4_K_M (`00001-of-00002` main weights, `00002-of-00002` PLE Q5_0).
-The author also offers an optional standalone PLE Q8_0 (21.76GB) and `mmproj-BF16.gguf`
-(vision), not required for text-only use.
+The vision projector `mmproj-BF16.gguf` (about 0.9GB) is also downloaded and enabled automatically
+when the server starts. The standalone PLE Q8_0 (21.76GB) is optional.
 
 ## 3. Build the HIP-optimized llama.cpp
 
@@ -112,7 +112,13 @@ Settings used for the measurement:
   disabled separately in `scripts/bench-enpitsu.py`
 
 Environment variables: `HOST` (default `127.0.0.1`), `PORT` (default `8080`), `CTX` (default `8192`),
-`DRAFT_N` (default `3`; `0` disables MTP), `USE_SHORTLIST` (default `1`), `API_KEY`, `ALLOW_INSECURE`.
+`DRAFT_N` (default `3`; `0` disables MTP), `USE_SHORTLIST` (default `1`), `API_KEY`, `ALLOW_INSECURE`,
+`MMPROJ` (default `$MODELS_DIR/mmproj-BF16.gguf`), `IMAGE_MIN_TOKENS` / `IMAGE_MAX_TOKENS` (default `1024`),
+`MMPROJ_CPU=1` (keep the vision encoder on CPU).
+
+Image input uses the OpenAI-compatible `image_url` content parts. With `mmproj-BF16.gguf` present,
+the startup script adds `--mmproj` automatically. For OMP image pasting, add `input: [text, image]`
+to the model entry in `models.yml` and set `contextWindow` to the server's `CTX`.
 
 Example request:
 
@@ -127,6 +133,24 @@ curl -s http://127.0.0.1:8080/v1/chat/completions \
     "max_tokens": 384,
     "stream": false
   }' | jq -r '.choices[0].message.content'
+```
+
+Image request example:
+
+```bash
+IMG=$(base64 -w0 /path/to/image.png)
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $API_KEY" \
+  -d "{
+    \"model\": \"enpitsu\",
+    \"messages\": [{\"role\": \"user\", \"content\": [
+      {\"type\": \"text\", \"text\": \"What is in this image?\"},
+      {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,$IMG\"}}
+    ]}],
+    \"max_tokens\": 256,
+    \"stream\": false
+  }" | jq -r '.choices[0].message.content'
 ```
 
 > **Security note**: the server can run without an API key and the model generates code.

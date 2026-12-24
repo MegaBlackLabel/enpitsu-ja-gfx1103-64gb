@@ -22,6 +22,8 @@ fetch "Qwen4-35B-A3B-Enpitsu-JA-v2.1-Q4_K_M-00001-of-00002.gguf" \
   "0440c9d7527de0e4d0afd4c7e19b0bc2fd4afa511b419d9e4df3faf626e83adf"
 fetch "Qwen4-35B-A3B-Enpitsu-JA-v2.1-Q4_K_M-00002-of-00002.gguf" \
   "4efe6316660dd33f098820555c7f94b5c4d8c895421185b228314be08c8fd651"
+fetch "mmproj-BF16.gguf" \
+  "0b6ddbf8bf4aa1ed9534457cd2cb694b16bea0914410e41c454dc6938018237e"
 
 echo "Model files are in: $MODELS_DIR"
-echo "Optional: the author also offers a separate Q8_0 PLE file (21.76 GB) and mmproj-BF16.gguf."
+echo "Optional: the author also offers a separate Q8_0 PLE file (21.76 GB)."

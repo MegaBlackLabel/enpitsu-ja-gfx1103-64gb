@@ -70,9 +70,9 @@ scripts/download-enpitsu.sh
 デフォルトでは `~/models/qwen4-enpitsu-ja/` に2シャードを取得し、SHA-256を検証する。
 別の場所に置く場合は `MODELS_DIR=/path/to/models scripts/download-enpitsu.sh`。
 
-実体は Enpitsu-JA v2.1 Q4_K_M（`00001-of-00002` が本体、`00002-of-00002` がPLE Q5_0）。  
-オプションで作者は単体PLE Q8_0（21.76GB）と `mmproj-BF16.gguf`（画像用）も配布しているが、
-このプロジェクトのテキスト用途では標準の2シャードのみでよい。
+実体は Enpitsu-JA v2.1 Q4_K_M（`00001-of-00002` が本体、`00002-of-00002` がPLE Q5_0）。
+画像入力用の `mmproj-BF16.gguf`（約0.9GB）も一緒に取得し、サーバ起動時に自動で有効化する。
+単体PLE Q8_0（21.76GB）はオプション。
 
 ## 3. HIP最適化ビルド
 
@@ -105,7 +105,13 @@ scripts/serve-enpitsu.sh
 - プロンプトキャッシュ有効（サーバ既定）。ベンチマークのコールド条件は `scripts/bench-enpitsu.py` 側で別途無効化している
 
 主な環境変数: `HOST`（既定 `127.0.0.1`）、`PORT`（既定 `8080`）、`CTX`（既定 `8192`）、
-`DRAFT_N`（既定 `3`、`0`でMTP無効）、`USE_SHORTLIST`（既定 `1`）、`API_KEY`、`ALLOW_INSECURE`。
+`DRAFT_N`（既定 `3`、`0`でMTP無効）、`USE_SHORTLIST`（既定 `1`）、`API_KEY`、`ALLOW_INSECURE`、
+`MMPROJ`（既定 `$MODELS_DIR/mmproj-BF16.gguf`）、`IMAGE_MIN_TOKENS` / `IMAGE_MAX_TOKENS`（既定 `1024`）、
+`MMPROJ_CPU=1`（画像エンコーダーをCPUに置く）。
+
+画像入力はOpenAI互換の `image_url` コンテンツで送る。`mmproj-BF16.gguf` があれば起動時に
+`--mmproj` が自動で付く。OMPから貼り付ける場合は `models.yml` のモデルエントリに
+`input: [text, image]` を追加し、`contextWindow` をサーバの `CTX` に合わせる。
 
 リクエスト例:
 
@@ -120,6 +126,24 @@ curl -s http://127.0.0.1:8080/v1/chat/completions \
     "max_tokens": 384,
     "stream": false
   }' | jq -r '.choices[0].message.content'
+```
+
+画像リクエスト例:
+
+```bash
+IMG=$(base64 -w0 /path/to/image.png)
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $API_KEY" \
+  -d "{
+    \"model\": \"enpitsu\",
+    \"messages\": [{\"role\": \"user\", \"content\": [
+      {\"type\": \"text\", \"text\": \"この画像に何が写っていますか？\"},
+      {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:image/png;base64,$IMG\"}}
+    ]}],
+    \"max_tokens\": 256,
+    \"stream\": false
+  }" | jq -r '.choices[0].message.content'
 ```
 
 > **セキュリティ注意**: このサーバはAPIキーなしで起動でき、モデルは指示に従ってコード生成する。

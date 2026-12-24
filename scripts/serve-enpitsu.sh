@@ -21,6 +21,9 @@ API_KEY="${API_KEY:-}"
 SHARD1="$MODELS_DIR/Qwen4-35B-A3B-Enpitsu-JA-v2.1-Q4_K_M-00001-of-00002.gguf"
 SHARD2="$MODELS_DIR/Qwen4-35B-A3B-Enpitsu-JA-v2.1-Q4_K_M-00002-of-00002.gguf"
 SHORTLIST="${SHORTLIST:-$ROOT/config/shortlist-ja-code.txt}"
+MMPROJ="${MMPROJ:-$MODELS_DIR/mmproj-BF16.gguf}"
+IMAGE_MIN_TOKENS="${IMAGE_MIN_TOKENS:-1024}"
+IMAGE_MAX_TOKENS="${IMAGE_MAX_TOKENS:-1024}"
 
 [[ -x "$LLAMA_SERVER" ]] || { echo "llama-server not found: $LLAMA_SERVER (run scripts/build-hip-gfx1103.sh)" >&2; exit 1; }
 [[ -f "$SHARD1" && -f "$SHARD2" ]] || { echo "Enpitsu model shards not found in $MODELS_DIR (run scripts/download-enpitsu.sh)" >&2; exit 1; }
@@ -43,11 +46,19 @@ args=(
   -m "$SHARD1"
   --host "$HOST" --port "$PORT"
   --alias enpitsu
-  --no-webui --no-mmproj --jinja
+  --no-webui --jinja
   -np 1 -c "$CTX" -ngl "$NGL" -fa on -ctk q8_0 -ctv q8_0
   -b 2048 -ub 1024 --kv-unified -t "$THREADS"
   --checkpoint-pinned-mib 0 --no-cache-idle-slots --fit off
 )
+if [[ -f "$MMPROJ" ]]; then
+  args+=(--mmproj "$MMPROJ" --image-min-tokens "$IMAGE_MIN_TOKENS" --image-max-tokens "$IMAGE_MAX_TOKENS")
+  if [[ "${MMPROJ_CPU:-0}" == "1" ]]; then
+    args+=(--no-mmproj-offload)
+  fi
+else
+  args+=(--no-mmproj)
+fi
 if [[ -n "$API_KEY" ]]; then
   args+=(--api-key "$API_KEY")
 fi
